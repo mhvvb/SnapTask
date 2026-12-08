@@ -1,0 +1,5 @@
+SnapTask 0.5.2 validation
+
+- All 39 tests passed. The automated Python / PySide6 suite covers the previous release and regression cases for Traditional Chinese notice fields, slash dates, event time ranges, and selection of higher quality OCR text.
+- The source screenshot from the reported case was read offline using Tesseract's English and Traditional Chinese recognizers in the Linux test environment. The new selector preferred the Traditional Chinese transcript; the basic and smart extraction paths both produced the reported event's title, correct date, 11:30–13:00 time range, and location from that transcript. Tesseract is a validation aid and is not bundled.
+- The Windows build uses Windows OCR, not Tesseract. The changes to the Windows recognizer and installer were not run on Windows for this release.
