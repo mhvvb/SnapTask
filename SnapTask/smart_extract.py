@@ -24,8 +24,32 @@ SUBMISSION_REQUEST = re.compile(r'(?:^(?:上传|上傳|提交|递交|遞交|补�
 PLACE = re.compile(r'(?:[到在](?:\s*))((?:[^，,;。\d]{0,22}?(?:图书馆|圖書館|会议室|會議室|课室|課室|教学楼|教學樓|室|馆|館|楼|樓))(?:\s*[A-Za-z]?\d{1,5})?)|\b((?i:Library|Room|Lab|Lecture Hall|Building|Auditorium)\s+[A-Za-z]?\d{1,5}|(?:(?!HKT\b|UTC\b|GMT\b|EST\b|PST\b)[A-Z][a-z][\w-]*\s+){1,3}(?:Library|Auditorium))\b')
 
 
+CONTINUATION_TAIL = re.compile(r'(?:,\s*|\b(?:at|on|by|in|to|for|of|from|with|and|or|before|until|till))$', re.I)
+LIST_MARKER = re.compile(r'^(?:[-•*·]|\d+[.)、])\s*')
+
+
+def _unwrap_lines(text):
+    lines = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            lines.append('')
+            continue
+        if (lines and lines[-1]
+                and not re.search(r'[.!?。！？;；:：]$', lines[-1])
+                and not DETAIL.match(lines[-1])
+                and not DETAIL.match(line)
+                and not LIST_MARKER.match(line)
+                and (re.match(r'^[a-z]', line)
+                     or (CONTINUATION_TAIL.search(lines[-1]) and not ACTION.match(line)))):
+            lines[-1] = f'{lines[-1]} {line}'
+        else:
+            lines.append(line)
+    return '\n'.join(lines)
+
+
 def clauses(text):
-    normalized = unicodedata.normalize('NFKC', text[:4800])
+    normalized = _unwrap_lines(unicodedata.normalize('NFKC', text[:4800]))
     return [p.strip() for p in SEPARATOR.split(normalized) if p.strip()][:36]
 
 
